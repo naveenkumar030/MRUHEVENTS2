@@ -421,4 +421,5 @@ for ep in ['reset_bp.send_otp1', 'reset_bp.update_user_password']:
 
 #############################################################################################################
 if __name__ == '__main__':
-    app.run(debug=False)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port, debug=False)

@@ -1,26 +1,25 @@
 # Web Framework
-Flask==2.3.3
-Flask-WTF==1.2.1
+Flask>=2.3.3
+Flask-WTF>=1.2.1
+Werkzeug>=2.3.7
+
+# WSGI Server for Production Deployment (Render)
+gunicorn>=21.2.0
 
 # MongoDB Driver
-pymongo==4.7.2
-dnspython==2.6.1  # Needed for mongodb+srv URI parsing
+pymongo>=4.7.2
+dnspython>=2.6.1
 
 # Password Hashing
-bcrypt==4.1.2
+bcrypt>=4.1.2
 
 # QR Code Generation
-pyqrcode==1.2.1
-pypng==0.20220715.0
+pyqrcode>=1.2.1
+pypng>=0.20220715.0
 
 # PDF Generation
-fpdf==1.7.2
+fpdf>=1.7.2
 
-# Email validation (optional but useful)
-email-validator==2.1.0.post1
-
-# For safe handling of environment variables (optional)
-python-dotenv==1.0.1
-Flask-Bootstrap
-
-gunicorn
+# Email Validation & Handling
+email-validator>=2.1.0
+python-dotenv>=1.0.1
