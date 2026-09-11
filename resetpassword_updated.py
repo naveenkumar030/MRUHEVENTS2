@@ -8,12 +8,12 @@ from datetime import datetime, timedelta
 
 reset_bp = Blueprint('reset_bp', __name__)
 
-mongo_client = MongoClient("mongodb+srv://naveen_03:Navi630599@cluster0.b2w86jh.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0")
+mongo_client = MongoClient("mongodb+srv://naveen_03:Navi630599@mruhevents.0a6psmx.mongodb.net/?appName=MRUHEVENTS")
 mongo_db = mongo_client["studentinformation"]
 user_data_collection = mongo_db["student"]
 
-SENDER_EMAIL = "naveenkumar15330@gmail.com"
-SENDER_APP_PASSWORD = "opnatolaqxlmetqs"
+SENDER_EMAIL = "mruhevents@gmail.com"
+SENDER_APP_PASSWORD = "rwffgmvnlbsulkva"
 
 @reset_bp.route('/reset_password')
 def display_reset_page():
@@ -21,8 +21,8 @@ def display_reset_page():
 
 @reset_bp.route("/send_otp1", methods=["POST"])
 def send_otp1():
-    data = request.get_json()
-    email = data.get("email")
+    data = request.get_json(silent=True) or {}
+    email = (data.get("email") or "").strip().lower()
 
     if not email:
         return jsonify({"success": False, "message": "Email is required."})
@@ -34,15 +34,19 @@ def send_otp1():
     last_otp_time = session.get("otp_time")
     now = datetime.now()
     if last_otp_time:
-        elapsed = now - datetime.strptime(last_otp_time, "%Y-%m-%d %H:%M:%S")
-        if elapsed.total_seconds() < 180:
-            return jsonify({"success": False, "message": "⏳ Please wait before requesting another OTP."})
+        try:
+            elapsed = now - datetime.strptime(last_otp_time, "%Y-%m-%d %H:%M:%S")
+            if elapsed.total_seconds() < 180:
+                return jsonify({"success": False, "message": "⏳ Please wait before requesting another OTP."})
+        except Exception:
+            pass
 
     otp = ''.join([str(random.randint(0, 9)) for _ in range(6)])
 
     session["otp"] = otp
     session["otp_email"] = email
     session["otp_time"] = now.strftime("%Y-%m-%d %H:%M:%S")
+    session.modified = True
 
     try:
         msg = EmailMessage()
@@ -62,21 +66,21 @@ def send_otp1():
 
 @reset_bp.route('/reset_password', methods=['POST'])
 def update_user_password():
-    data = request.get_json()
-    user_otp = data.get("otp")
-    new_pass = data.get("password")
-    confirm_pass = data.get("confirmPassword")
+    data = request.get_json(silent=True) or {}
+    user_otp = str(data.get("otp") or "").strip()
+    new_pass = data.get("password") or ""
+    confirm_pass = data.get("confirmPassword") or ""
 
-    saved_otp = session.get("otp")
-    saved_email = session.get("otp_email")
+    saved_otp = str(session.get("otp") or "").strip()
+    saved_email = str(session.get("otp_email") or "").strip().lower()
 
-    if not saved_email:
+    if not saved_email or not saved_otp:
         return jsonify(success=False, message="⚠️ Session expired. Please request a new OTP.")
 
     if user_otp != saved_otp:
         return jsonify(success=False, message="❌ Invalid OTP entered.")
 
-    if new_pass != confirm_pass:
+    if not new_pass or new_pass != confirm_pass:
         return jsonify(success=False, message="❌ Passwords do not match.")
 
     # Hash new password

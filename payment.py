@@ -9,16 +9,17 @@ from fpdf import FPDF
 import smtplib
 from email.message import EmailMessage
 import os
+import uuid
 
 payment_bp = Blueprint('payment_bp', __name__)
 
 # Constants
 ORG_NAME = "MRUH-EVENTS"
-SENDER_EMAIL = "naveenkumar15330@gmail.com"
-SENDER_PASSWORD = "opnatolaqxlmetqs"
+SENDER_EMAIL = "mruhevents@gmail.com"
+SENDER_PASSWORD = "rwffgmvnlbsulkva"
 UPI_ID = "6305996729-2@ybl"
 
-client = MongoClient("mongodb+srv://naveen_03:Navi630599@cluster0.b2w86jh.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0")
+client = MongoClient("mongodb+srv://naveen_03:Navi630599@mruhevents.0a6psmx.mongodb.net/?appName=MRUHEVENTS")
 event_collection = client["eventregistration"]["events"]
 student_db = client["StudentData"]
 receipt_collection = student_db["Receipts"]
@@ -55,7 +56,7 @@ def generate_qr():
 
     upi_link = f"upi://pay?pa={UPI_ID}&pn={ORG_NAME}&am={amountPaid}&cu=INR&tn=Payment for {event_name}"
     qr = pyqrcode.create(upi_link)
-    qr_file_path = "temp_qr.png"
+    qr_file_path = f"temp_qr_{uuid.uuid4().hex}.png"
     qr.png(qr_file_path, scale=6)
 
     pdf = FPDF()
@@ -74,10 +75,8 @@ def generate_qr():
     pdf.cell(200, 10, "Scan this QR to pay:", ln=True)
     pdf.image(qr_file_path, x=60, y=120, w=90)
 
-    pdf_buffer = BytesIO()
     pdf_bytes = pdf.output(dest='S').encode('latin1')
-    pdf_buffer.write(pdf_bytes)
-    pdf_buffer.seek(0)
+    pdf_buffer = BytesIO(pdf_bytes)
 
     receipt_collection.insert_one({
         "name": name,
@@ -105,14 +104,15 @@ Attached is your payment receipt.
 - {ORG_NAME}
         """)
 
+        pdf_buffer.seek(0)
         msg.add_attachment(pdf_buffer.read(), maintype="application", subtype="pdf", filename="receipt.pdf")
 
         with smtplib.SMTP_SSL("smtp.gmail.com", 465) as smtp:
             smtp.login(SENDER_EMAIL, SENDER_PASSWORD)
             smtp.send_message(msg)
-        print("✅ Email sent successfully")
+        print("[SUCCESS] Email sent successfully")
     except Exception as e:
-        print(f"❌ Email sending failed: {e}")
+        print(f"[ERROR] Email sending failed: {e}")
 
     if os.path.exists(qr_file_path):
         os.remove(qr_file_path)

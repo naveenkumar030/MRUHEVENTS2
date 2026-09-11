@@ -1,5 +1,6 @@
 # Web Framework
 Flask==2.3.3
+Flask-WTF==1.2.1
 
 # MongoDB Driver
 pymongo==4.7.2

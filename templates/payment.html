@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Event UPI Payment</title>
 
     <!-- Bootstrap 5 CSS -->
@@ -90,6 +91,7 @@
           </div>
 
           <form id="paymentForm" action="/generate_qr" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
             <div class="mb-3">
               <label for="event" class="form-label fw-semibold"
                 >Select Event:</label
