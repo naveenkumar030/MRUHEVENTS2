@@ -16,10 +16,10 @@ payment_bp = Blueprint('payment_bp', __name__)
 # Constants
 ORG_NAME = "MRUH-EVENTS"
 SENDER_EMAIL = "mruhevents@gmail.com"
-SENDER_PASSWORD = "rwffgmvnlbsulkva"
+SENDER_PASSWORD = os.environ["SMTP_APP_PASSWORD"]
 UPI_ID = "6305996729-2@ybl"
 
-client = MongoClient("mongodb+srv://naveen_03:Navi630599@mruhevents.0a6psmx.mongodb.net/?appName=MRUHEVENTS")
+client = MongoClient(os.environ["MONGO_URI"])
 event_collection = client["eventregistration"]["events"]
 student_db = client["StudentData"]
 receipt_collection = student_db["Receipts"]
