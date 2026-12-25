@@ -1,4 +1,6 @@
 import os
+from dotenv import load_dotenv
+load_dotenv()
 from flask import Flask, render_template, request, session, jsonify, url_for, redirect
 from pymongo import MongoClient
 from email.message import EmailMessage
@@ -11,8 +13,7 @@ from flask import flash
 from flask_wtf.csrf import CSRFProtect
 
 app = Flask(__name__)
-
-app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-in-production")
+app.secret_key = os.environ["SECRET_KEY"]
 app.permanent_session_lifetime = timedelta(hours=24)
 
 csrf = CSRFProtect(app)
@@ -23,7 +24,7 @@ app.register_blueprint(reset_bp)
 app.register_blueprint(payment_bp)
 
 # MongoDB connection
-client = MongoClient("mongodb+srv://naveen_03:Navi630599@mruhevents.0a6psmx.mongodb.net/?appName=MRUHEVENTS")
+client = MongoClient(os.environ["MONGO_URI"])
 student_db = client["studentinformation"]
 user_collection = student_db["student"]
 event_db = client["eventregistration"]
@@ -32,7 +33,7 @@ feedback_db = client['feedback']
 feedback_collection = feedback_db['contactform']
 # Email configuration
 SENDER_EMAIL = "mruhevents@gmail.com"
-SENDER_PASSWORD = "rwffgmvnlbsulkva"  # Gmail App Password
+SENDER_PASSWORD = os.environ["SMTP_APP_PASSWORD"]
 #login route
 
 @app.route("/")

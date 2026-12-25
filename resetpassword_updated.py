@@ -1,3 +1,4 @@
+import os
 from flask import Blueprint, render_template, request, jsonify, session
 from pymongo import MongoClient
 from email.message import EmailMessage
@@ -8,12 +9,12 @@ from datetime import datetime, timedelta
 
 reset_bp = Blueprint('reset_bp', __name__)
 
-mongo_client = MongoClient("mongodb+srv://naveen_03:Navi630599@mruhevents.0a6psmx.mongodb.net/?appName=MRUHEVENTS")
+mongo_client = MongoClient(os.environ["MONGO_URI"])
 mongo_db = mongo_client["studentinformation"]
 user_data_collection = mongo_db["student"]
 
 SENDER_EMAIL = "mruhevents@gmail.com"
-SENDER_APP_PASSWORD = "rwffgmvnlbsulkva"
+SENDER_APP_PASSWORD = os.environ["SMTP_APP_PASSWORD"]
 
 @reset_bp.route('/reset_password')
 def display_reset_page():
